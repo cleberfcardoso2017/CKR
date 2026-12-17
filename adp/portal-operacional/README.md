@@ -9,4 +9,4 @@ referenciador HTTP na Google Cloud Console. Garantir que o domínio deste GitHub
 Pages (`cleberfcardoso2017.github.io/*`) está na lista de referenciadores
 permitidos, ou o mapa não carrega.
 
-Página publicada: https://cleberfcardoso2017.github.io/ckr/adp/portal-operacional/
+Página publicada: https://cleberfcardoso2017.github.io/CKR/
