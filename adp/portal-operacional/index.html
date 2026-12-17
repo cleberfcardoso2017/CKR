@@ -187,6 +187,54 @@
   .kpi-lbl { font-size: 9.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-top: 4px; }
 
   .empty-note { font-size: 12px; color: var(--muted); text-align: center; padding: 10px 0; }
+
+  /* ---- Toolbar (estilo cockpit SAP Enterprise Support) ---- */
+  .toolbar {
+    max-width: 760px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0 14px; gap: 10px; flex-wrap: wrap;
+  }
+  .toolbar-info { font-size: 11.5px; color: rgba(255,255,255,0.65); }
+  .toolbar-info b { color: #fff; }
+  .toolbar-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tb-btn {
+    font-size: 11px; font-weight: 700; padding: 6px 11px; border-radius: 8px; cursor: pointer;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; font-family: inherit;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .tb-btn:hover { background: rgba(255,255,255,0.18); }
+
+  /* ---- KPI Pro (trend + sparkline + gauge + vs mês anterior) ---- */
+  .kpi-pro-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 620px) { .kpi-pro-row { grid-template-columns: 1fr; } }
+  .kpi-pro {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .kpi-pro-top { display: flex; align-items: flex-start; justify-content: space-between; }
+  .kpi-pro-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .kpi-pro-val { font-size: 22px; font-weight: 800; margin-top: 2px; }
+  .kpi-trend { font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 99px; }
+  .kpi-trend.up { color: var(--emerald); background: rgba(16,185,129,.12); }
+  .kpi-trend.down { color: var(--crimson); background: rgba(239,68,68,.12); }
+  .kpi-spark { width: 100%; height: 30px; }
+  .kpi-vsmonth { font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; }
+  .kpi-goal-track { width: 100%; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; margin-top: 2px; }
+  .kpi-goal-fill { height: 100%; border-radius: 99px; }
+  .kpi-gauge-wrap { display: flex; align-items: center; gap: 10px; }
+  .kpi-gauge-val { font-size: 20px; font-weight: 800; }
+
+  /* ---- Timeline mensal ---- */
+  .timeline-wrap { display: flex; align-items: flex-end; gap: 6px; height: 90px; padding-top: 8px; }
+  .timeline-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .timeline-bar { width: 100%; max-width: 26px; border-radius: 5px 5px 2px 2px; background: linear-gradient(180deg, var(--adp-cyan), var(--adp-blue)); }
+  .timeline-lbl { font-size: 9.5px; color: var(--muted); font-weight: 600; }
+
+  /* ---- Status chip ---- */
+  .status-chip { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 99px; white-space: nowrap; }
+  .status-chip.ok { color: var(--emerald); background: rgba(16,185,129,.14); }
+  .status-chip.warn { color: var(--amber); background: rgba(245,158,11,.14); }
+  .status-chip.crit { color: var(--crimson); background: rgba(239,68,68,.14); }
+  .status-chip.info { color: var(--adp-cyan); background: rgba(0,180,216,.14); }
 </style>
 </head>
 <body>
@@ -208,6 +256,14 @@
   <div class="nav-tabs">
     <button class="tab-btn active" onclick="switchTab('frota', this)">🚗 Cockpit Frota & GPS</button>
     <button class="tab-btn" onclick="switchTab('financeiro', this)">📊 Controlling AdP</button>
+  </div>
+  <div class="toolbar">
+    <div class="toolbar-info"><b>Grupo AdP</b> · Frota & Ativos · D01 PRD · atualizado hoje</div>
+    <div class="toolbar-actions">
+      <button class="tb-btn" onclick="window.print()">🖶 Print</button>
+      <button class="tb-btn" onclick="toggleTheme()">⚙ Personalize</button>
+      <button class="tb-btn" id="btn-filtro" onclick="document.getElementById('empresa-adp').focus()">▾ Filtro</button>
+    </div>
   </div>
 </header>
 
@@ -306,13 +362,60 @@
   <section id="tab-financeiro" class="view-section">
     <div class="card">
       <div class="card-title">💶 Controlling da Frota AdP — Ordem 4025</div>
-      <div class="kpi-row">
-        <div class="kpi-box"><div class="kpi-val" style="color:var(--adp-cyan)">184</div><div class="kpi-lbl">Viaturas ativas</div></div>
-        <div class="kpi-box"><div class="kpi-val" style="color:var(--emerald)">68,4%</div><div class="kpi-lbl">Rentabilidade méd.</div></div>
-        <div class="kpi-box"><div class="kpi-val" style="color:var(--amber)">€ 312k</div><div class="kpi-lbl">Custo acumulado</div></div>
+
+      <div class="kpi-pro-row">
+        <div class="kpi-pro">
+          <div class="kpi-pro-top">
+            <div><div class="kpi-pro-lbl">Viaturas ativas</div><div class="kpi-pro-val" style="color:var(--adp-cyan)">184</div></div>
+            <div class="kpi-trend up">▲ 3,2%</div>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 120 30" preserveAspectRatio="none"><polyline points="0,22 20,20 40,21 60,16 80,14 100,9 120,6" fill="none" stroke="var(--adp-cyan)" stroke-width="2.2"/></svg>
+          <div class="kpi-vsmonth"><span>Mês anterior: 178</span><span>Meta: 200</span></div>
+          <div class="kpi-goal-track"><div class="kpi-goal-fill" style="width:92%;background:var(--adp-cyan)"></div></div>
+        </div>
+
+        <div class="kpi-pro">
+          <div class="kpi-pro-top">
+            <div><div class="kpi-pro-lbl">Rentabilidade méd.</div><div class="kpi-pro-val" style="color:var(--emerald)">68,4%</div></div>
+            <div class="kpi-trend up">▲ 1,8 p.p.</div>
+          </div>
+          <div class="kpi-gauge-wrap">
+            <svg width="56" height="56" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--border)" stroke-width="4"/>
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--emerald)" stroke-width="4" stroke-linecap="round"
+                stroke-dasharray="97.4" stroke-dashoffset="30.8" transform="rotate(-90 18 18)"/>
+            </svg>
+            <div><div class="kpi-gauge-val" style="color:var(--emerald)">68%</div><div class="kpi-vsmonth" style="display:block">vs. meta 75%</div></div>
+          </div>
+          <div class="kpi-vsmonth"><span>Mês anterior: 66,6%</span><span>&nbsp;</span></div>
+        </div>
+
+        <div class="kpi-pro">
+          <div class="kpi-pro-top">
+            <div><div class="kpi-pro-lbl">Custo acumulado</div><div class="kpi-pro-val" style="color:var(--amber)">€ 312k</div></div>
+            <div class="kpi-trend down">▼ 2,1%</div>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 120 30" preserveAspectRatio="none"><polyline points="0,8 20,11 40,10 60,15 80,17 100,20 120,23" fill="none" stroke="var(--amber)" stroke-width="2.2"/></svg>
+          <div class="kpi-vsmonth"><span>Mês anterior: € 318,8k</span><span>Orçamento: € 350k</span></div>
+          <div class="kpi-goal-track"><div class="kpi-goal-fill" style="width:89%;background:var(--amber)"></div></div>
+        </div>
       </div>
-      <div class="empty-note" style="text-align:left;margin-top:-6px">
+
+      <div class="empty-note" style="text-align:left;margin-top:-4px">
         Valores de demonstração — ligar a ACDOCA (ordem 4025) e FAAV_ANLC quando houver ligação ao D01 (ver `ZCL_FI_TA_UI` / relatório Tributação Autónoma).
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📅 Custo acumulado por mês (empresa selecionada)</div>
+      <div class="timeline-wrap">
+        <div class="timeline-col"><div class="timeline-bar" style="height:38%"></div><div class="timeline-lbl">Jun</div></div>
+        <div class="timeline-col"><div class="timeline-bar" style="height:46%"></div><div class="timeline-lbl">Jul</div></div>
+        <div class="timeline-col"><div class="timeline-bar" style="height:52%"></div><div class="timeline-lbl">Ago</div></div>
+        <div class="timeline-col"><div class="timeline-bar" style="height:61%"></div><div class="timeline-lbl">Set</div></div>
+        <div class="timeline-col"><div class="timeline-bar" style="height:70%"></div><div class="timeline-lbl">Out</div></div>
+        <div class="timeline-col"><div class="timeline-bar" style="height:84%"></div><div class="timeline-lbl">Nov</div></div>
+        <div class="timeline-col"><div class="timeline-bar" style="height:100%;background:linear-gradient(180deg,var(--adp-teal),var(--adp-blue))"></div><div class="timeline-lbl">Dez</div></div>
       </div>
     </div>
 
@@ -339,11 +442,11 @@
     <div class="card">
       <div class="card-title">🏢 Por empresa do grupo</div>
       <div id="empresa-log">
-        <div class="log-entry"><div><div class="le-main">EPAL</div><div class="le-sub">42 viaturas</div></div><div class="le-val">€ 98.100</div></div>
-        <div class="log-entry"><div><div class="le-main">AdTA</div><div class="le-sub">38 viaturas</div></div><div class="le-val">€ 81.300</div></div>
-        <div class="log-entry"><div><div class="le-main">AdN</div><div class="le-sub">51 viaturas</div></div><div class="le-val">€ 76.500</div></div>
-        <div class="log-entry"><div><div class="le-main">AdCL</div><div class="le-sub">29 viaturas</div></div><div class="le-val">€ 34.200</div></div>
-        <div class="log-entry"><div><div class="le-main">AdA</div><div class="le-sub">24 viaturas</div></div><div class="le-val">€ 21.900</div></div>
+        <div class="log-entry"><div><div class="le-main">EPAL</div><div class="le-sub">42 viaturas</div></div><div style="display:flex;align-items:center;gap:8px"><span class="status-chip ok">Dentro do orçamento</span><div class="le-val">€ 98.100</div></div></div>
+        <div class="log-entry"><div><div class="le-main">AdTA</div><div class="le-sub">38 viaturas</div></div><div style="display:flex;align-items:center;gap:8px"><span class="status-chip ok">Dentro do orçamento</span><div class="le-val">€ 81.300</div></div></div>
+        <div class="log-entry"><div><div class="le-main">AdN</div><div class="le-sub">51 viaturas</div></div><div style="display:flex;align-items:center;gap:8px"><span class="status-chip warn">Atenção</span><div class="le-val">€ 76.500</div></div></div>
+        <div class="log-entry"><div><div class="le-main">AdCL</div><div class="le-sub">29 viaturas</div></div><div style="display:flex;align-items:center;gap:8px"><span class="status-chip ok">Dentro do orçamento</span><div class="le-val">€ 34.200</div></div></div>
+        <div class="log-entry"><div><div class="le-main">AdA</div><div class="le-sub">24 viaturas</div></div><div style="display:flex;align-items:center;gap:8px"><span class="status-chip crit">Acima do orçamento</span><div class="le-val">€ 21.900</div></div></div>
       </div>
       <button class="btn-sec" onclick="switchTab('frota', document.querySelector('.tab-btn'))">Ver Cockpit Frota & GPS</button>
     </div>
